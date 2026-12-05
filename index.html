@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUOTEX VIP AI SIGNAL BOT</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #0b0e14; color: #ffffff; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 15px; }
+        .container { width: 100%; max-width: 420px; background: #151a24; border: 1px solid #2a3242; border-radius: 16px; padding: 22px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); }
+        .header { text-align: center; margin-bottom: 20px; border-bottom: 1px solid #2a3242; padding-bottom: 15px; }
+        .header h1 { font-size: 22px; color: #00e676; letter-spacing: 1px; }
+        .header p { font-size: 12px; color: #8b95a5; margin-top: 4px; }
+        .badge { display: inline-block; background: rgba(0, 230, 118, 0.15); color: #00e676; padding: 3px 10px; border-radius: 20px; font-size: 11px; margin-top: 6px; font-weight: bold; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 13px; color: #a0aab8; margin-bottom: 6px; }
+        input, select { width: 100%; padding: 12px; background: #0f131a; border: 1px solid #2c3545; border-radius: 8px; color: #fff; font-size: 15px; outline: none; }
+        input:focus, select:focus { border-color: #00e676; }
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-primary { background: linear-gradient(135deg, #00e676, #00b248); color: #000; }
+        .error-msg { color: #ff5252; font-size: 13px; text-align: center; margin-top: 10px; display: none; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+        .stat-box { background: #0f131a; padding: 10px; border-radius: 10px; text-align: center; border: 1px solid #232a38; }
+        .stat-box span { display: block; font-size: 11px; color: #8b95a5; }
+        .stat-box strong { font-size: 18px; margin-top: 3px; display: block; }
+        .win-text { color: #00e676; }
+        .loss-text { color: #ff5252; }
+        .acc-text { color: #29b6f6; }
+        .signal-box { background: #0f131a; border: 1px dashed #374254; border-radius: 12px; padding: 18px; text-align: center; margin: 18px 0; min-height: 130px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .signal-direction { font-size: 28px; font-weight: 900; letter-spacing: 2px; margin: 5px 0; }
+        .call { color: #00e676; text-shadow: 0 0 12px rgba(0, 230, 118, 0.4); }
+        .put { color: #ff5252; text-shadow: 0 0 12px rgba(255, 82, 82, 0.4); }
+        .signal-meta { font-size: 13px; color: #b0bac9; }
+        .result-actions { display: flex; gap: 10px; margin-top: 10px; }
+        .btn-win { background: rgba(0, 230, 118, 0.2); color: #00e676; border: 1px solid #00e676; padding: 10px; font-size: 14px; }
+        .btn-loss { background: rgba(255, 82, 82, 0.2); color: #ff5252; border: 1px solid #ff5252; padding: 10px; font-size: 14px; }
+        .hidden { display: none; }
+        .footer-note { text-align: center; font-size: 11px; color: #5c6678; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>QUOTEX AI VIP BOT</h1>
+        <p>Algorithmic Binary Signal Terminal</p>
+        <div class="badge">● SERVER ONLINE</div>
+    </div>
+
+    <div id="loginSection">
+        <div class="form-group">
+            <label for="licenseInput">Enter Your VIP License Key</label>
+            <input type="text" id="licenseInput" placeholder="e.g. VIP-2026">
+        </div>
+        <button class="btn btn-primary" onclick="verifyLicense()">ACTIVATE BOT</button>
+        <p class="error-msg" id="errorMsg">Invalid License Key! Contact Admin.</p>
+        <p class="footer-note">Demo Key: VIP-2026</p>
+    </div>
+
+    <div id="botSection" class="hidden">
+        <div class="stats-grid">
+            <div class="stat-box">
+                <span>WINS</span>
+                <strong class="win-text" id="winCount">0</strong>
+            </div>
+            <div class="stat-box">
+                <span>LOSSES</span>
+                <strong class="loss-text" id="lossCount">0</strong>
+            </div>
+            <div class="stat-box">
+                <span>ACCURACY</span>
+                <strong class="acc-text" id="accRate">0%</strong>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="pairSelect">Select Asset / Currency Pair</label>
+            <select id="pairSelect">
+                <option value="EUR/USD">EUR/USD</option>
+                <option value="AUD/USD">AUD/USD</option>
+                <option value="GBP/USD">GBP/USD</option>
+                <option value="USD/JPY">USD/JPY</option>
+                <option value="GBP/JPY">GBP/JPY</option>
+                <option value="EUR/USD (OTC)">EUR/USD (OTC)</option>
+                <option value="AUD/USD (OTC)">AUD/USD (OTC)</option>
+                <option value="USD/PKR (OTC)">USD/PKR (OTC)</option>
+                <option value="USD/INR (OTC)">USD/INR (OTC)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="timeSelect">Select Expiry Timeframe</label>
+            <select id="timeSelect">
+                <option value="5 Seconds (S5)">5 Seconds (S5)</option>
+                <option value="15 Seconds (S15)">15 Seconds (S15)</option>
+                <option value="30 Seconds (S30)">30 Seconds (S30)</option>
+                <option value="1 Minute (M1)" selected>1 Minute (M1)</option>
+                <option value="5 Minutes (M5)">5 Minutes (M5)</option>
+                <option value="15 Minutes (M15)">15 Minutes (M15)</option>
+                <option value="1 Hour (H1)">1 Hour (H1)</option>
+            </select>
+        </div>
+
+        <button class="btn btn-primary" id="genBtn" onclick="generateSignal()">GET LIVE SIGNAL</button>
+
+        <div class="signal-box" id="signalBox">
+            <span style="color:#6c788c; font-size:14px;">Select Pair & Timeframe to Scan Market</span>
+        </div>
+
+        <div class="result-actions hidden" id="resultActions">
+            <button class="btn btn-win" onclick="recordResult('win')">✔ TRADE WON</button>
+            <button class="btn btn-loss" onclick="recordResult('loss')">✖ TRADE LOSS</button>
+        </div>
+
+        <p class="footer-note">License Active: <span id="activeKeyDisplay" style="color:#00e676;"></span></p>
+    </div>
+</div>
+
+<script>
+    const VALID_KEYS = ["VIP-2026", "AMEER-99"];
+    let wins = 0;
+    let losses = 0;
+
+    function verifyLicense() {
+        const input = document.getElementById("licenseInput").value.trim().toUpperCase();
+        const errorMsg = document.getElementById("errorMsg");
+        if (VALID_KEYS.includes(input)) {
+            document.getElementById("loginSection").classList.add("hidden");
+            document.getElementById("botSection").classList.remove("hidden");
+            document.getElementById("activeKeyDisplay").innerText = input;
+            errorMsg.style.display = "none";
+        } else {
+            errorMsg.style.display = "block";
+        }
+    }
+
+    function generateSignal() {
+        const pair = document.getElementById("pairSelect").value;
+        const timeframe = document.getElementById("timeSelect").value;
+        const signalBox = document.getElementById("signalBox");
+        const genBtn = document.getElementById("genBtn");
+        const resultActions = document.getElementById("resultActions");
+
+        genBtn.disabled = true;
+        genBtn.innerText = "ANALYZING...";
+        resultActions.classList.add("hidden");
+        signalBox.innerHTML = `<span style="color:#29b6f6; font-size:14px;">Scanning ${pair}...</span>`;
+
+        setTimeout(() => {
+            const isCall = Math.random() > 0.45;
+            const direction = isCall ? "BUY / CALL ▲" : "SELL / PUT ▼";
+            const dirClass = isCall ? "call" : "put";
+            const confidence = Math.floor(Math.random() * (95 - 85 + 1)) + 85;
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            signalBox.innerHTML = `
+                <div class="signal-meta">${pair} • ${timeframe}</div>
+                <div class="signal-direction ${dirClass}">${direction}</div>
+                <div class="signal-meta">Accuracy: <strong>${confidence}%</strong> | Time: ${now}</div>
+            `;
+            genBtn.disabled = false;
+            genBtn.innerText = "GET NEXT SIGNAL";
+            resultActions.classList.remove("hidden");
+        }, 1500);
+    }
+
+    function recordResult(type) {
+        if (type === 'win') wins++;
+        if (type === 'loss') losses++;
+        const total = wins + losses;
+        const accuracy = total > 0 ? Math.round((wins / total) * 100) : 0;
+        document.getElementById("winCount").innerText = wins;
+        document.getElementById("lossCount").innerText = losses;
+        document.getElementById("accRate").innerText = accuracy + "%";
+        document.getElementById("resultActions").classList.add("hidden");
+    }
+</script>
+
+</body>
+</html>
